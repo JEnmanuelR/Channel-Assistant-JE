@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas - {{ project_name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f0f0f; color: #fff; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: 15px; margin-bottom: 2rem; text-align: center; }
+        .nav { display: flex; gap: 1rem; margin-bottom: 2rem; }
+        .nav a { padding: 10px 20px; background: #333; color: white; text-decoration: none; border-radius: 5px; transition: background 0.3s; }
+        .nav a:hover { background: #667eea; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: #1a1a1a; padding: 1.5rem; border-radius: 10px; border-left: 4px solid #667eea; text-align: center; }
+        .stat-number { font-size: 2rem; font-weight: bold; color: #667eea; }
+        .stat-label { color: #888; font-size: 0.9rem; }
+        .section { background: #1a1a1a; padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; }
+        .section h2 { margin-bottom: 1rem; color: #667eea; border-bottom: 2px solid #333; padding-bottom: 0.5rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #333; }
+        th { background: #2a2a2a; color: #667eea; }
+        .chart { background: #2a2a2a; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; }
+        .bar { background: #667eea; height: 20px; border-radius: 10px; margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Estadísticas Detalladas</h1>
+            <p>{{ project_name }} - Panel de Administración</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">🏠 Inicio</a>
+            <a href="/contenidos">📁 Contenidos</a>
+            <a href="/usuarios">👥 Usuarios</a>
+            <a href="/estadisticas">📊 Estadísticas</a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_contenidos }}</div>
+                <div class="stat-label">Total Contenidos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.completos }}</div>
+                <div class="stat-label">Contenidos Completos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_usuarios }}</div>
+                <div class="stat-label">Total Usuarios</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.usuarios_activos }}</div>
+                <div class="stat-label">Usuarios Activos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_entregas }}</div>
+                <div class="stat-label">Total Entregas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.entregas_hoy }}</div>
+                <div class="stat-label">Entregas Hoy</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎬 Contenidos Más Populares</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Entregas</th>
+                        <th>Popularidad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in popular %}
+                    <tr>
+                        <td><strong>{{ item.codigo_contenido }}</strong></td>
+                        <td>{{ item.entregas }}</td>
+                        <td>
+                            <div class="chart">
+                                <div class="bar" style="width: {{ (item.entregas / (popular[0].entregas or 1)) * 100 }}%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>📈 Entregas por Día (Últimos 7 días)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Entregas</th>
+                        <th>Gráfico</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dia in entregas_dia %}
+                    <tr>
+                        <td>{{ dia.dia }}</td>
+                        <td>{{ dia.cantidad }}</td>
+                        <td>
+                            <div class="chart">
+                                <div class="bar" style="width: {{ (dia.cantidad / (entregas_dia[0].cantidad or 1)) * 100 }}%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

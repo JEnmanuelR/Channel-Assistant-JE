@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contenidos - {{ project_name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f0f0f; color: #fff; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: 15px; margin-bottom: 2rem; text-align: center; }
+        .nav { display: flex; gap: 1rem; margin-bottom: 2rem; }
+        .nav a { padding: 10px 20px; background: #333; color: white; text-decoration: none; border-radius: 5px; transition: background 0.3s; }
+        .nav a:hover { background: #667eea; }
+        table { width: 100%; border-collapse: collapse; background: #1a1a1a; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #333; }
+        th { background: #2a2a2a; color: #667eea; }
+        tr:hover { background: #2a2a2a; }
+        .badge { padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; }
+        .badge-success { background: #10b981; }
+        .badge-warning { background: #f59e0b; }
+        .btn { padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer; font-size: 0.9rem; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .pagination { display: flex; justify-content: center; gap: 1rem; margin-top: 2rem; }
+        .pagination a { padding: 8px 16px; background: #333; color: white; text-decoration: none; border-radius: 5px; }
+        .pagination a:hover { background: #667eea; }
+        .pagination .current { background: #667eea; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📁 Gestión de Contenidos</h1>
+            <p>{{ project_name }} - Panel de Administración</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">🏠 Inicio</a>
+            <a href="/contenidos">📁 Contenidos</a>
+            <a href="/usuarios">👥 Usuarios</a>
+            <a href="/estadisticas">📊 Estadísticas</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Tipo</th>
+                    <th>Portada</th>
+                    <th>Contenido</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for contenido in contenidos %}
+                <tr>
+                    <td><strong>{{ contenido.codigo }}</strong></td>
+                    <td>{{ contenido.nombre }}</td>
+                    <td>{{ contenido.tipo or 'Pelicula' }}</td>
+                    <td>
+                        <span class="badge {% if contenido.file_type_portada %}badge-success{% else %}badge-warning{% endif %}">
+                            {{ contenido.file_type_portada or 'No' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if contenido.file_type_contenido %}badge-success{% else %}badge-warning{% endif %}">
+                            {{ contenido.file_type_contenido or 'No' }}
+                        </span>
+                    </td>
+                    <td>{{ contenido.fecha_creacion[:10] }}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="eliminarContenido('{{ contenido.codigo }}')">🗑️ Eliminar</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            {% if pagination.page > 1 %}
+                <a href="/contenidos?page={{ pagination.page - 1 }}">« Anterior</a>
+            {% endif %}
+            
+            <span class="current">Página {{ pagination.page }} de {{ pagination.pages }}</span>
+            
+            {% if pagination.page < pagination.pages %}
+                <a href="/contenidos?page={{ pagination.page + 1 }}">Siguiente »</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function eliminarContenido(codigo) {
+            if (confirm(`¿Estás seguro de que quieres eliminar el contenido ${codigo}?`)) {
+                fetch(`/api/contenido/${codigo}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    alert('Error: ' + error);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

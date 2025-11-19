@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ project_name }} - Panel de Administración</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f0f0f; color: #fff; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: 15px; margin-bottom: 2rem; text-align: center; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: #1a1a1a; padding: 1.5rem; border-radius: 10px; border-left: 4px solid #667eea; }
+        .stat-number { font-size: 2rem; font-weight: bold; color: #667eea; }
+        .stat-label { color: #888; font-size: 0.9rem; }
+        .section { background: #1a1a1a; padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; }
+        .section h2 { margin-bottom: 1rem; color: #667eea; border-bottom: 2px solid #333; padding-bottom: 0.5rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #333; }
+        th { background: #2a2a2a; color: #667eea; }
+        tr:hover { background: #2a2a2a; }
+        .badge { padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; }
+        .badge-success { background: #10b981; color: white; }
+        .badge-warning { background: #f59e0b; color: white; }
+        .nav { display: flex; gap: 1rem; margin-bottom: 2rem; }
+        .nav a { padding: 10px 20px; background: #333; color: white; text-decoration: none; border-radius: 5px; transition: background 0.3s; }
+        .nav a:hover { background: #667eea; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 {{ project_name }}</h1>
+            <p>Panel de Administración</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">🏠 Inicio</a>
+            <a href="/contenidos">📁 Contenidos</a>
+            <a href="/usuarios">👥 Usuarios</a>
+            <a href="/estadisticas">📊 Estadísticas</a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_contenidos }}</div>
+                <div class="stat-label">Total Contenidos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.contenidos_completos }}</div>
+                <div class="stat-label">Contenidos Completos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_usuarios }}</div>
+                <div class="stat-label">Total Usuarios</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.entregas_hoy }}</div>
+                <div class="stat-label">Entregas Hoy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.usuarios_activos }}</div>
+                <div class="stat-label">Usuarios Activos (30d)</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📋 Últimos Contenidos</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contenido in contenidos %}
+                    <tr>
+                        <td><strong>{{ contenido.codigo }}</strong></td>
+                        <td>{{ contenido.nombre }}</td>
+                        <td>{{ contenido.tipo or 'Pelicula' }}</td>
+                        <td>
+                            <span class="badge {% if contenido.file_type_contenido %}badge-success{% else %}badge-warning{% endif %}">
+                                {% if contenido.file_type_contenido %}✅ Completo{% else %}⚠️ Incompleto{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ contenido.fecha_creacion[:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>👥 Usuarios Más Activos</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Contenidos Solicitados</th>
+                        <th>Última Actividad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>
+                            {% if usuario.username %}
+                                @{{ usuario.username }}
+                            {% else %}
+                                {{ usuario.first_name or 'Usuario' }}
+                            {% endif %}
+                        </td>
+                        <td>{{ usuario.content_requests }}</td>
+                        <td>{{ usuario.last_seen[:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
